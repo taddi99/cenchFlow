@@ -162,7 +162,10 @@ function AppContent() {
         });
         if (error) throw error;
         if (!data.session) {
-          return { message: 'Check your email to confirm your account, then return here to sign in.' };
+          if (data.user?.identities?.length === 0) {
+            return { message: 'An account with this email may already exist. Try signing in or resetting your password.' };
+          }
+          return { message: 'Confirmation email requested. Check your spam folder; if it does not arrive, check the project’s Supabase SMTP settings.' };
         }
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
